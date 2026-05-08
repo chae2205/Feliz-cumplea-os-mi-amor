@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Único Amor 🌹</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@300;600&family=Parisienne&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose: #ff4d6d;
+            --wine: #800f2f;
+            --gold: #c9a86a;
+            --cream: #fff9ec;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0b0104;
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Fondo de Estrellas y Brillos */
+        #canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Pantallas */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 450px;
+            z-index: 10;
+            perspective: 1000px;
+        }
+        .screen.active { display: flex; flex-direction: column; align-items: center; animation: fadeIn 1s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Estilo de la Tarjeta de Login y Menú */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            width: 85%;
+        }
+
+        h2 { font-family: 'Parisienne', cursive; color: var(--rose); font-size: 2.5rem; margin-bottom: 20px; }
+        
+        input {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid var(--rose);
+            padding: 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 80%;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .btn-magic {
+            background: linear-gradient(45deg, var(--wine), var(--rose));
+            border: none;
+            padding: 15px 35px;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-magic:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--rose); }
+
+        /* ===== LA CARTA (MEJORADA) ===== */
+        .envelope-box {
+            position: relative;
+            cursor: pointer;
+            transition: 0.5s;
+        }
+
+        .envelope-box:hover { transform: translateY(-10px); }
+
+        .envelope-svg {
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.5));
+        }
+
+        .scroll-paper {
+            display: none;
+            background: var(--cream);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            width: 90%;
+            max-width: 350px;
+            padding: 40px;
+            border-radius: 5px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,0,0,0.1);
+            max-height: 60vh;
+            overflow-y: auto;
+            border-left: 2px solid #e0d5b8;
+            border-right: 2px solid #e0d5b8;
+            animation: openScroll 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        @keyframes openScroll {
+            from { transform: scaleY(0); opacity: 0; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+
+        .scroll-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #3d2b1f;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .scroll-content span { font-family: 'Parisienne', cursive; font-size: 2rem; color: var(--wine); }
+
+        .close-letter {
+            margin-top: 20px;
+            color: var(--rose);
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="screen active" id="login">
+    <div class="glass-card">
+        <h2>Solo para tus ojos ❤️</h2>
+        <p style="color: #ccc;">Nuestra fecha especial (DDMMYY)</p>
+        <input type="tel" id="pwd" placeholder="000000" maxlength="6">
+        <button class="btn-magic" onclick="check()">Desbloquear Amor</button>
+        <p id="error" style="color:var(--rose); margin-top:15px; font-weight:bold;"></p>
+    </div>
+</div>
+
+<div class="screen" id="menu">
+    <div class="glass-card">
+        <h2>Mi Destino Eres Tú</h2>
+        <button class="btn-magic" onclick="window.open('https://open.spotify.com/', '_blank')">🎵 Nuestra Melodía</button>
+        <button class="btn-magic" onclick="show('carta')">💌 La Carta</button>
+        <button class="btn-magic" onclick="show('fotos')">📸 Galería de Amor</button>
+    </div>
+</div>
+
+<div class="screen" id="carta">
+    <div class="envelope-box" id="envelopeBox" onclick="openLetter()">
+        <svg class="envelope-svg" width="200" height="150" viewBox="0 0 200 150">
+            <rect x="0" y="0" width="200" height="150" fill="#800f2f" rx="10"/>
+            <path d="M0 0 L100 80 L200 0" stroke="#ff4d6d" stroke-width="2" fill="#a4133c"/>
+            <circle cx="100" cy="75" r="15" fill="#c9a86a" />
+        </svg>
+        <p style="color: white; margin-top: 15px;">Toca el sello para abrir</p>
+    </div>
+
+    <div class="scroll-paper" id="scrollPaper">
+        <div class="scroll-content">
+            <span>Querido Amor,</span><br><br>
+            A veces me pregunto qué hice para merecer a alguien como tú. Desde aquel 22 de mayo, mi mundo cambió de color.<br><br>
+            Gracias por estos <span>2 años</span> de risas, de apoyo y de este amor tan puro. No cambiaría ni un segundo a tu lado por nada del mundo.<br><br>
+            Eres y serás siempre mi decisión favorita.<br><br>
+            Con todo mi corazón,<br>
+            <b>- Bely</b>
+        </div>
+        <div class="close-letter" onclick="closeLetter()">↑ Cerrar Carta ↑</div>
+    </div>
+    <button class="btn-magic" onclick="show('menu')" id="backBtn" style="margin-top: 30px; width: auto; background: none; border: 1px solid var(--rose);">Volver</button>
+</div>
+
+<div class="screen" id="fotos">
+    <div class="glass-card" style="padding: 20px;">
+        <img id="mainImg" src="https://via.placeholder.com/400x500/800f2f/fff?text=Nuestros+Momentos" style="width: 100%; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="btn-magic" onclick="changeImg(-1)">❮</button>
+            <button class="btn-magic" onclick="changeImg(1)">❯</button>
+        </div>
+        <button onclick="show('menu')" style="background: none; border:none; color: white; margin-top: 15px; cursor: pointer;">Volver al menú</button>
+    </div>
+</div>
+
+<script>
+    const PWD_CORRECTO = "220524";
+    
+    function check() {
+        const val = document.getElementById('pwd').value;
+        if(val === PWD_CORRECTO) {
+            show('menu');
+        } else {
+            document.getElementById('error').innerText = "Fecha incorrecta... ¿seguro? 🥺";
+        }
+    }
+
+    function show(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id !== 'carta') closeLetter();
+    }
+
+    function openLetter() {
+        document.getElementById('envelopeBox').style.display = 'none';
+        document.getElementById('backBtn').style.display = 'none';
+        document.getElementById('scrollPaper').style.display = 'block';
+    }
+
+    function closeLetter() {
+        document.getElementById('scrollPaper').style.display = 'none';
+        document.getElementById('envelopeBox').style.display = 'block';
+        document.getElementById('backBtn').style.display = 'inline-block';
+    }
+
+    // --- EFECTOS VISUALES (MAGIA) ---
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function initCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1;
+            this.speedX = Math.random() * 1 - 0.5;
+            this.speedY = Math.random() * 1 - 0.5;
+            this.opacity = Math.random();
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.opacity < 1) this.opacity += 0.01;
+        }
+        draw() {
+            ctx.fillStyle = `rgba(255, 77, 109, ${this.opacity})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (particles.length < 100) particles.push(new Particle());
+        particles.forEach((p, i) => {
+            p.update();
+            p.draw();
+            if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+                particles.splice(i, 1);
+            }
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    animate();
+
+    // Galería simple
+    let currentIdx = 0;
+    const misFotos = ["foto1.jpg", "foto2.jpg", "foto3.jpg"];
+    function changeImg(n) {
+        currentIdx = (currentIdx + n + misFotos.length) % misFotos.length;
+        document.getElementById('mainImg').src = misFotos[currentIdx];
+    }
+</script>
+
+</body>
+</html>
